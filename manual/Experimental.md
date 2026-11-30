@@ -936,6 +936,15 @@ Works in both Pattern Editor and Phrase Editor.
 
 Jumps by (LPB × 2) lines. Disables follow player when jumping. Clamps to pattern boundaries.
 
+#### Paketti Page Up / Paketti Page Down (configurable jump)
+**Shortcuts:**
+- `Global:Paketti:Paketti Page Up` ⌨️
+- `Global:Paketti:Paketti Page Down` ⌨️
+
+**MIDI Mappings:** `Paketti:Paketti Page Up`, `Paketti:Paketti Page Down`
+
+Set how far they jump in **Main Menu:Options:Paketti Preferences...** → **Paketti Page Up/Down**: `LPB x2` (Impulse Tracker style, default), `LPB`, `LPB x4`, or `Custom Lines` (type any number 1–512 in the box next to it). Follows LPB changes live. Disables follow player and clamps to pattern boundaries. Bind them to PgUp / PgDn in Renoise's Keyboard Preferences to replace the stock behaviour. Idea: Daed.
+
 ### Track Navigation
 
 #### ALT-Right/Left - Move Between Tracks

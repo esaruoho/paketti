@@ -1,3 +1,6 @@
+### 2026-11-30 - Feature: Paketti Page Up / Paketti Page Down (LPB-locked or custom line count)
+New Page Up / Page Down commands whose jump size you choose in Paketti Preferences → "Paketti Page Up/Down": LPB x2 (Impulse Tracker style), LPB, LPB x4, or Custom Lines (any number 1–512). Bind them to PgUp/PgDn to replace Renoise's default. Keybindings: `Global:Paketti:Paketti Page Up`, `Global:Paketti:Paketti Page Down`. MIDI Mappings: `Paketti:Paketti Page Up`, `Paketti:Paketti Page Down`. Setting: `Main Menu:Options:Paketti Preferences...` → Paketti Page Up/Down. Idea by Daed (added to the Ideas thanks list).
+
 ### 2026-11-12 - Feature: EditStep Note Off (Above EditStep, Below Input Note, Halfway)
 Automatically places a Note Off when entering notes with EditStep (step >= 2) in record/edit mode. Three placement modes:
 1. **Above EditStep (Right Before):** Places `OFF` on the line immediately preceding where the cursor lands ($L + \text{step} - 1$).

@@ -319,6 +319,8 @@ preferences = renoise.Document.create("ScriptingToolPreferences") {
   PakettiPhraseVoiceDebugEnabled=false,      -- Debug logging mode
   
   pakettiCaptureLastTakeSmartNoteOff=true,
+  pakettiPageJumpMode=1, -- 1=LPB x2, 2=LPB, 3=LPB x4, 4=Custom Lines
+  pakettiPageJumpLines=16, -- used when pakettiPageJumpMode=4
   pakettiEditStepNoteOffMode=1, -- 1=Off, 2=Above EditStep, 3=Below Input Note, 4=Halfway
   pakettiSwitcharooAutoGrab=true,
   PakettiImpulseTrackerF8=1,
@@ -2033,6 +2035,21 @@ vb:row{
                   else
                     pakettiFrameCalculatorStartLiveUpdate()
                   end
+                end}
+            },
+            vb:row{
+              vb:text{text="Paketti Page Up/Down",width=150,tooltip="How many lines Paketti Page Up / Paketti Page Down jump"},
+              vb:popup{items={"LPB x2","LPB","LPB x4","Custom Lines"},value=preferences.pakettiPageJumpMode.value,width=100,
+                tooltip="LPB x2 = Impulse Tracker style. Custom Lines uses the number to the right.",
+                notifier=function(value)
+                  preferences.pakettiPageJumpMode.value=value
+                  preferences:save_as("preferences.xml")
+                end},
+              vb:valuebox{min=1,max=512,value=preferences.pakettiPageJumpLines.value,width=60,
+                tooltip="Lines to jump when mode is Custom Lines",
+                notifier=function(value)
+                  preferences.pakettiPageJumpLines.value=value
+                  preferences:save_as("preferences.xml")
                 end}
             },
             vb:row{

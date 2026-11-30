@@ -1110,6 +1110,32 @@ end
 
 renoise.tool():add_keybinding{name="Global:Paketti:Impulse Tracker PageUp Jump Lines",invoke=function() Jump(-1) end}
 renoise.tool():add_keybinding{name="Global:Paketti:Impulse Tracker PageDown Jump Lines",invoke=function() Jump(1) end}
+------Paketti Page Up / Page Down (configurable in Paketti Preferences)
+function PakettiPageJumpAmount()
+  local mode=preferences.pakettiPageJumpMode.value
+  local lpb=renoise.song().transport.lpb
+  if mode==2 then return lpb
+  elseif mode==3 then return lpb*4
+  elseif mode==4 then return math.max(1,preferences.pakettiPageJumpLines.value)
+  end
+  return lpb*2
+end
+
+function PakettiPageJump(dir)
+  local s=renoise.song()
+  local pos=s.transport.edit_pos
+  local lines=s.selected_pattern.number_of_lines
+  local line=pos.line+PakettiPageJumpAmount()*dir
+  if line<1 then line=1 elseif line>lines then line=lines end
+  pos.line=line
+  s.transport.follow_player=false
+  s.transport.edit_pos=pos
+end
+
+renoise.tool():add_keybinding{name="Global:Paketti:Paketti Page Up",invoke=function() PakettiPageJump(-1) end}
+renoise.tool():add_keybinding{name="Global:Paketti:Paketti Page Down",invoke=function() PakettiPageJump(1) end}
+renoise.tool():add_midi_mapping{name="Paketti:Paketti Page Up",invoke=function(m) if m:is_trigger() then PakettiPageJump(-1) end end}
+renoise.tool():add_midi_mapping{name="Paketti:Paketti Page Down",invoke=function(m) if m:is_trigger() then PakettiPageJump(1) end end}
 --------------------------------------------------------------------------------------------------
 ---------Protman's Expand Selection
 function cpclex_line(track, from_line, to_line)
