@@ -1,3 +1,9 @@
+### 2026-12-07 - Feature: Record to Current Track (No Sync) (No Note): record without touching the pattern
+Same instant hold-to-record as the No Sync mapping, but when you stop, nothing is written to the pattern: no C-4, no 0G01, and no new track. The recording just lands in the instrument, ready to use however you want.
+- MIDI Mapping: `Paketti:Record to Current Track (No Sync) (No Note) (Hold) x[Knob]`
+- MIDI Mapping: `Paketti:Record to Current Track (No Sync) (No Note) (Hold) (2nd) x[Knob]`
+- Keybinding: `Global:Paketti:Record to Current Track (No Sync) (No Note)` (press to start, press again to stop)
+
 ### 2026-12-07 - Feature: Record to Current Track (No Sync) hold-to-record MIDI mapping
 Hold a MIDI button (or turn a knob all the way up) to record, let go to stop. Pattern Sync in the Sample Recorder is switched off for the take, so recording starts the instant you press instead of waiting for the pattern. The older "Record to Current Track x[Toggle]" flips on every MIDI message (both press and release) and records with Pattern Sync on, which is why it does not behave like a hold button. Map your CC in Renoise's MIDI Mapping dialog (Cmd/Ctrl+M) to one of:
 - MIDI Mapping: `Paketti:Record to Current Track (No Sync) (Hold) x[Knob]`

@@ -543,25 +543,42 @@ end
 -- Momentary hold-to-record with the Sample Recorder's Pattern Sync forced OFF:
 -- CC 127 (button/pedal down, or knob turned fully up) starts recording at once,
 -- any lower value (release) stops it. Built for live use on a CC button.
-function PakettiPedalRecordNoSync(message)
+-- skip_note=true: the take is NOT written to the pattern (no C-4, no 0G01, no
+-- new track when row 1 is full) — the sample just lands in the instrument.
+function PakettiPedalRecordNoSync(message, skip_note)
   local value = PakettiPedalRecordMidiValue(message)
   if value == nil then
     return
   end
+  local label = skip_note and "Record to Current Track (No Sync) (No Note)" or "Record to Current Track (No Sync)"
 
   if value == 127 then
     if PakettiRecordToCurrentTrackIsRecording() then return end
     PakettiRecordToCurrentTrackPatternSyncMode(false)
+    PakettiRecordToCurrentTrackSkipDefaultRow1Note(skip_note == true)
     if PakettiRecordToCurrentTrackStart() then
       PakettiRecordToCurrentTrackTransportSetup()
-      renoise.app():show_status("Record to Current Track (No Sync): recording")
+      renoise.app():show_status(label .. ": recording")
     end
   else
     if PakettiRecordToCurrentTrackStop() then
-      renoise.app():show_status("Record to Current Track (No Sync): stopped")
+      renoise.app():show_status(label .. ": stopped")
     end
   end
 end
+
+-- Keyboard toggle version: first press starts, second press stops.
+function PakettiRecordToCurrentTrackNoSyncNoNoteShortcut()
+  if PakettiRecordToCurrentTrackIsRecording() then
+    PakettiPedalRecordNoSync({int_value=0}, true)
+  else
+    PakettiPedalRecordNoSync({int_value=127}, true)
+  end
+end
+
+renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (No Sync) (No Note) (Hold) x[Knob]",invoke=function(message) PakettiPedalRecordNoSync(message, true) end}
+renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (No Sync) (No Note) (Hold) (2nd) x[Knob]",invoke=function(message) PakettiPedalRecordNoSync(message, true) end}
+renoise.tool():add_keybinding{name="Global:Paketti:Record to Current Track (No Sync) (No Note)",invoke=function() PakettiRecordToCurrentTrackNoSyncNoNoteShortcut() end}
 
 renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (No Sync) (Hold) x[Knob]",invoke=function(message) PakettiPedalRecordNoSync(message) end}
 renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (No Sync) (Hold) (2nd) x[Knob]",invoke=function(message) PakettiPedalRecordNoSync(message) end}
