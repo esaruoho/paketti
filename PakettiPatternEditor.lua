@@ -5249,17 +5249,21 @@ function PakettiEditStepNoteOffIdleTick()
       local prev_col = editstep_noteoff_last_phrase_col or 1
       if prev_col == 0 then prev_col = 1 end
 
-      local stepped = false
-      if cur_phrase_line == prev_line + edit_step then
-        stepped = true
-      elseif cur_phrase_line == ((prev_line + edit_step - 1) % num_lines) + 1 and prev_line + edit_step > num_lines then
-        stepped = true
+      local delta = cur_phrase_line - prev_line
+      if delta < 0 then
+        delta = delta + num_lines
       end
 
-      if stepped and prev_col <= phrase.visible_note_columns then
-        local prev_note_col = phrase:line(prev_line).note_columns[prev_col]
-        if prev_note_col and prev_note_col.note_value < 120 and prev_note_col.note_value ~= editstep_noteoff_last_note_val then
-          PakettiApplyEditStepNoteOff(mode, edit_step, prev_line, prev_col, num_lines, function(l) return phrase:line(l) end, nil)
+      if delta > 0 and (delta % edit_step) == 0 and delta <= (16 * edit_step) then
+        local num_steps = math.floor(delta / edit_step)
+        if prev_col <= phrase.visible_note_columns then
+          for s = 0, num_steps - 1 do
+            local note_line = ((prev_line + s * edit_step - 1) % num_lines) + 1
+            local prev_note_col = phrase:line(note_line).note_columns[prev_col]
+            if prev_note_col and prev_note_col.note_value < 120 then
+              PakettiApplyEditStepNoteOff(mode, edit_step, note_line, prev_col, num_lines, function(l) return phrase:line(l) end, nil)
+            end
+          end
         end
       end
     end
@@ -5267,11 +5271,6 @@ function PakettiEditStepNoteOffIdleTick()
     editstep_noteoff_last_phrase = phrase
     editstep_noteoff_last_phrase_line = cur_phrase_line
     editstep_noteoff_last_phrase_col = cur_phrase_col
-    if cur_phrase_col and cur_phrase_col > 0 and cur_phrase_col <= phrase.visible_note_columns then
-      editstep_noteoff_last_note_val = phrase:line(cur_phrase_line).note_columns[cur_phrase_col].note_value
-    else
-      editstep_noteoff_last_note_val = nil
-    end
     return
   end
 
@@ -5296,18 +5295,22 @@ function PakettiEditStepNoteOffIdleTick()
     local prev_col = editstep_noteoff_last_col or 1
     if prev_col == 0 then prev_col = 1 end
 
-    local stepped = false
-    if cur_line == prev_line + edit_step then
-      stepped = true
-    elseif cur_line == ((prev_line + edit_step - 1) % num_lines) + 1 and prev_line + edit_step > num_lines then
-      stepped = true
+    local delta = cur_line - prev_line
+    if delta < 0 then
+      delta = delta + num_lines
     end
 
-    if stepped and prev_col <= track_obj.visible_note_columns then
-      local pattern_track = pattern:track(cur_track)
-      local prev_note_col = pattern_track:line(prev_line).note_columns[prev_col]
-      if prev_note_col and prev_note_col.note_value < 120 and prev_note_col.note_value ~= editstep_noteoff_last_note_val then
-        PakettiApplyEditStepNoteOff(mode, edit_step, prev_line, prev_col, num_lines, function(l) return pattern_track:line(l) end, track_obj)
+    if delta > 0 and (delta % edit_step) == 0 and delta <= (16 * edit_step) then
+      local num_steps = math.floor(delta / edit_step)
+      if prev_col <= track_obj.visible_note_columns then
+        local pattern_track = pattern:track(cur_track)
+        for s = 0, num_steps - 1 do
+          local note_line = ((prev_line + s * edit_step - 1) % num_lines) + 1
+          local prev_note_col = pattern_track:line(note_line).note_columns[prev_col]
+          if prev_note_col and prev_note_col.note_value < 120 then
+            PakettiApplyEditStepNoteOff(mode, edit_step, note_line, prev_col, num_lines, function(l) return pattern_track:line(l) end, track_obj)
+          end
+        end
       end
     end
   end
@@ -5316,12 +5319,6 @@ function PakettiEditStepNoteOffIdleTick()
   editstep_noteoff_last_track = cur_track
   editstep_noteoff_last_pattern = cur_pattern
   editstep_noteoff_last_col = cur_col
-  if cur_col and cur_col > 0 and cur_col <= track_obj.visible_note_columns then
-    local pattern_track = pattern:track(cur_track)
-    editstep_noteoff_last_note_val = pattern_track:line(cur_line).note_columns[cur_col].note_value
-  else
-    editstep_noteoff_last_note_val = nil
-  end
 end
 
 function PakettiUpdateEditStepNoteOffNotifier()
@@ -5358,6 +5355,9 @@ function PakettiToggleEditStepNoteOffAboveEditStep()
     renoise.app():show_status("Paketti: EditStep Note Off: OFF")
   else
     preferences.pakettiEditStepNoteOffMode.value = PAKETTI_EDITSTEP_NOTEOFF_ABOVE_EDITSTEP
+    if preferences.pakettiEditStepNoteOffLastActiveMode then
+      preferences.pakettiEditStepNoteOffLastActiveMode.value = PAKETTI_EDITSTEP_NOTEOFF_ABOVE_EDITSTEP
+    end
     renoise.app():show_status("Paketti: EditStep Note Off: Above EditStep (Right Before)")
   end
   PakettiUpdateEditStepNoteOffNotifier()
@@ -5369,6 +5369,9 @@ function PakettiToggleEditStepNoteOffBelowInput()
     renoise.app():show_status("Paketti: EditStep Note Off: OFF")
   else
     preferences.pakettiEditStepNoteOffMode.value = PAKETTI_EDITSTEP_NOTEOFF_BELOW_INPUT
+    if preferences.pakettiEditStepNoteOffLastActiveMode then
+      preferences.pakettiEditStepNoteOffLastActiveMode.value = PAKETTI_EDITSTEP_NOTEOFF_BELOW_INPUT
+    end
     renoise.app():show_status("Paketti: EditStep Note Off: Below Input Note (Right After)")
   end
   PakettiUpdateEditStepNoteOffNotifier()
@@ -5380,6 +5383,9 @@ function PakettiToggleEditStepNoteOffHalfway()
     renoise.app():show_status("Paketti: EditStep Note Off: OFF")
   else
     preferences.pakettiEditStepNoteOffMode.value = PAKETTI_EDITSTEP_NOTEOFF_HALFWAY
+    if preferences.pakettiEditStepNoteOffLastActiveMode then
+      preferences.pakettiEditStepNoteOffLastActiveMode.value = PAKETTI_EDITSTEP_NOTEOFF_HALFWAY
+    end
     renoise.app():show_status("Paketti: EditStep Note Off: Halfway")
   end
   PakettiUpdateEditStepNoteOffNotifier()
@@ -5389,6 +5395,74 @@ function PakettiDisableEditStepNoteOff()
   preferences.pakettiEditStepNoteOffMode.value = PAKETTI_EDITSTEP_NOTEOFF_OFF
   renoise.app():show_status("Paketti: EditStep Note Off: OFF")
   PakettiUpdateEditStepNoteOffNotifier()
+end
+
+function PakettiSetEditStepWithNoteOff(step)
+  local song = renoise.song()
+  if not song then return end
+
+  local transport = song.transport
+  local current_step = transport.edit_step
+  local current_mode = preferences.pakettiEditStepNoteOffMode.value
+
+  -- If we are already on this step and Note Off is active, toggle it OFF
+  if current_step == step and current_mode > PAKETTI_EDITSTEP_NOTEOFF_OFF then
+    preferences.pakettiEditStepNoteOffMode.value = PAKETTI_EDITSTEP_NOTEOFF_OFF
+    PakettiUpdateEditStepNoteOffNotifier()
+    renoise.app():show_status(string.format("Paketti: EditStep %02d Note Off: OFF", step))
+    return
+  end
+
+  -- Set the editstep
+  transport.edit_step = step
+
+  -- If Note Off was off, activate it!
+  if current_mode <= PAKETTI_EDITSTEP_NOTEOFF_OFF then
+    local last_mode = preferences.pakettiEditStepNoteOffLastActiveMode and preferences.pakettiEditStepNoteOffLastActiveMode.value or PAKETTI_EDITSTEP_NOTEOFF_HALFWAY
+    if last_mode <= PAKETTI_EDITSTEP_NOTEOFF_OFF then
+      last_mode = PAKETTI_EDITSTEP_NOTEOFF_HALFWAY
+    end
+    preferences.pakettiEditStepNoteOffMode.value = last_mode
+    PakettiUpdateEditStepNoteOffNotifier()
+  end
+
+  local mode_names = {"Off", "Above EditStep", "Below Input Note", "Halfway"}
+  local mode_str = mode_names[preferences.pakettiEditStepNoteOffMode.value] or "Active"
+  if step < 2 then
+    renoise.app():show_status(string.format("Paketti: EditStep %02d set (Note Off requires EditStep >= 2)", step))
+  else
+    renoise.app():show_status(string.format("Paketti: EditStep %02d with Note Off (%s): ON", step, mode_str))
+  end
+end
+
+-- Keybindings for EditStep 01 to 64 with Note Off
+for step = 1, 64 do
+  local step_str = string.format("%02d", step)
+  local invoke_fn = function() PakettiSetEditStepWithNoteOff(step) end
+
+  renoise.tool():add_keybinding{
+    name = string.format("Pattern Editor:Paketti:EditStep %s with Note Off", step_str),
+    invoke = invoke_fn
+  }
+  renoise.tool():add_keybinding{
+    name = string.format("Global:Paketti:EditStep %s with Note Off", step_str),
+    invoke = invoke_fn
+  }
+  if PAKETTI_HAS_PHRASES then
+    renoise.tool():add_keybinding{
+      name = string.format("Phrase Editor:Paketti:EditStep %s with Note Off", step_str),
+      invoke = invoke_fn
+    }
+  end
+
+  renoise.tool():add_midi_mapping{
+    name = string.format("Paketti:EditStep %s with Note Off", step_str),
+    invoke = function(message)
+      if message:is_trigger() then
+        PakettiSetEditStepWithNoteOff(step)
+      end
+    end
+  }
 end
 
 -- Keybindings

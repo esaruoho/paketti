@@ -9,7 +9,11 @@ Automatically places a Note Off when entering notes with EditStep (step >= 2) in
 1. **Above EditStep (Right Before):** Places `OFF` on the line immediately preceding where the cursor lands ($L + \text{step} - 1$).
 2. **Below Input Note (Right After):** Places `OFF` on the line immediately following the entered note ($L + 1$).
 3. **Halfway:** Places `OFF` at the exact midpoint ($L + \lfloor\text{step} / 2\rfloor$). For odd steps (such as `edit_step = 3` giving 1.5 lines), it automatically enables the track's delay column if hidden and calculates the fractional sub-line delay (`delay_value = 128` / `0x80` = 50% line delay).
-Includes three independent toggle shortcuts (press once to enable, press again to disable, or switch between them cleanly), full `Main Menu:Options:EditStep Note Off` checkmarks, a dropdown selector in the Paketti Preferences dialog under Pattern Editor, and context menu entries for Pattern Editor and Phrase Editor.
+Includes three independent toggle shortcuts (press once to enable, press again to disable, or switch between them cleanly), full dedicated shortcuts for EditStep 01 to 64 with Note Off (setting the editstep and toggling note off on repeated press), full `Main Menu:Options:EditStep Note Off` checkmarks, a dropdown selector in the Paketti Preferences dialog under Pattern Editor, and context menu entries for Pattern Editor and Phrase Editor.
+- Keybindings: `Pattern Editor:Paketti:EditStep 01 with Note Off` ... `EditStep 64 with Note Off`
+- Keybindings: `Global:Paketti:EditStep 01 with Note Off` ... `EditStep 64 with Note Off`
+- Keybindings: `Phrase Editor:Paketti:EditStep 01 with Note Off` ... `EditStep 64 with Note Off`
+- MIDI Mappings: `Paketti:EditStep 01 with Note Off` ... `EditStep 64 with Note Off`
 - Keybinding: `Pattern Editor:Paketti:Toggle EditStep Note Off (Above EditStep)`
 - Keybinding: `Pattern Editor:Paketti:Toggle EditStep Note Off (Below Input Note)`
 - Keybinding: `Pattern Editor:Paketti:Toggle EditStep Note Off (Halfway)`

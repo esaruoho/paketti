@@ -322,6 +322,7 @@ preferences = renoise.Document.create("ScriptingToolPreferences") {
   pakettiPageJumpMode=1, -- 1=LPB x2, 2=LPB, 3=LPB x4, 4=Custom Lines
   pakettiPageJumpLines=16, -- used when pakettiPageJumpMode=4
   pakettiEditStepNoteOffMode=1, -- 1=Off, 2=Above EditStep, 3=Below Input Note, 4=Halfway
+  pakettiEditStepNoteOffLastActiveMode=4, -- 2=Above EditStep, 3=Below Input Note, 4=Halfway
   pakettiSwitcharooAutoGrab=true,
   PakettiImpulseTrackerF8=1,
   PakettiImpulseTrackerBlockLoopOff=3, -- 1=Always turn off, 2=Only when Block Loop Follow disabled, 3=Never turn off
@@ -1474,6 +1475,9 @@ function pakettiPreferences()
   end
   if preferences.pakettiEditStepNoteOffMode == nil or preferences.pakettiEditStepNoteOffMode.value == nil then
     preferences.pakettiEditStepNoteOffMode.value = 1
+  end
+  if preferences.pakettiEditStepNoteOffLastActiveMode == nil or preferences.pakettiEditStepNoteOffLastActiveMode.value == nil then
+    preferences.pakettiEditStepNoteOffLastActiveMode.value = 4
   end
 
   local pakettiDeviceChainPathDisplayId = "pakettiDeviceChainPathDisplay_" .. tostring(math.random(2, 30000))

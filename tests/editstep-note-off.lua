@@ -16,7 +16,8 @@ local app_window = { active_middle_frame = 1 }
 PAKETTI_HAS_PHRASES = true
 
 preferences = {
-  pakettiEditStepNoteOffMode = { value = 1 }
+  pakettiEditStepNoteOffMode = { value = 1 },
+  pakettiEditStepNoteOffLastActiveMode = { value = 4 }
 }
 
 local idle_notifiers = {}
@@ -291,5 +292,62 @@ assert(preferences.pakettiEditStepNoteOffMode.value == 4, "Trigger MIDI toggles 
 -- Test 11: Disable via Options menu entry
 options_menus["EditStep Note Off: Off"].invoke()
 assert(preferences.pakettiEditStepNoteOffMode.value == 1, "Turned off via menu")
+
+-- Test 12: EditStep 01-64 with Note Off shortcuts and toggling
+current = make_fixture(16, 1)
+preferences.pakettiEditStepNoteOffMode.value = 1
+
+-- Trigger EditStep 04 with Note Off via Pattern Editor keybinding
+assert(keys["Pattern Editor:Paketti:EditStep 04 with Note Off"] ~= nil, "Keybinding EditStep 04 exists")
+keys["Pattern Editor:Paketti:EditStep 04 with Note Off"]()
+assert(current.transport.edit_step == 4, "Transport edit_step set to 4")
+assert(preferences.pakettiEditStepNoteOffMode.value == 4, "Note Off mode activated (Halfway)")
+
+-- Triggering it again while at step 4 toggles Note Off mode to OFF
+keys["Pattern Editor:Paketti:EditStep 04 with Note Off"]()
+assert(current.transport.edit_step == 4, "Transport edit_step still 4")
+assert(preferences.pakettiEditStepNoteOffMode.value == 1, "Note Off mode toggled OFF")
+
+-- Triggering it again toggles Note Off mode back ON
+keys["Pattern Editor:Paketti:EditStep 04 with Note Off"]()
+assert(preferences.pakettiEditStepNoteOffMode.value == 4, "Note Off mode toggled back ON")
+
+-- Triggering EditStep 02 with Note Off changes step to 2 and keeps Note Off ON
+keys["Pattern Editor:Paketti:EditStep 02 with Note Off"]()
+assert(current.transport.edit_step == 2, "Transport edit_step set to 2")
+assert(preferences.pakettiEditStepNoteOffMode.value == 4, "Note Off mode remains ON")
+
+-- Test 13: Global, Phrase Editor, and MIDI bindings for step 64
+assert(keys["Global:Paketti:EditStep 64 with Note Off"] ~= nil, "Global EditStep 64 exists")
+assert(keys["Phrase Editor:Paketti:EditStep 64 with Note Off"] ~= nil, "Phrase Editor EditStep 64 exists")
+assert(midi["Paketti:EditStep 64 with Note Off"] ~= nil, "MIDI EditStep 64 exists")
+
+keys["Global:Paketti:EditStep 64 with Note Off"]()
+assert(current.transport.edit_step == 64, "Transport edit_step set to 64")
+
+-- Test 14: Step 01 edge case
+keys["Pattern Editor:Paketti:EditStep 01 with Note Off"]()
+assert(current.transport.edit_step == 1, "Transport edit_step set to 1")
+
+-- Test 15: Rapid note entry (multiple steps between idle ticks)
+-- User has edit_step = 3, enters note on line 1 (00), line 4 (03), line 7 (06) rapidly before idle tick
+preferences.pakettiEditStepNoteOffMode.value = 4 -- Halfway
+PakettiUpdateEditStepNoteOffNotifier()
+current = make_fixture(32, 3)
+current.selected_line_index = 1
+PakettiEditStepNoteOffIdleTick()
+
+-- 3 notes typed: line 1, line 4, line 7. Cursor is now at line 10.
+current.selected_pattern:track(1):line(1).note_columns[1].note_value = 48 -- C-4
+current.selected_pattern:track(1):line(4).note_columns[1].note_value = 50 -- D-4
+current.selected_pattern:track(1):line(7).note_columns[1].note_value = 52 -- E-4
+current.selected_line_index = 10
+PakettiEditStepNoteOffIdleTick()
+
+track = current.selected_pattern:track(1)
+-- All 3 notes must have their halfway note offs placed with delay 128!
+assert(track:line(2).note_columns[1].note_value == 120 and track:line(2).note_columns[1].delay_value == 128, "Line 2 got OFF delay 128 for note on line 1")
+assert(track:line(5).note_columns[1].note_value == 120 and track:line(5).note_columns[1].delay_value == 128, "Line 5 got OFF delay 128 for note on line 4")
+assert(track:line(8).note_columns[1].note_value == 120 and track:line(8).note_columns[1].delay_value == 128, "Line 8 got OFF delay 128 for note on line 7")
 
 print("editstep-note-off: all tests passed successfully!")
