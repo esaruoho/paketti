@@ -1,3 +1,6 @@
+### 2026-12-07 - Fix: Paketti Audio Import Hook switched off (it crashed Renoise on Duplicate Instrument / Pakettify)
+Renoise reloads sample files internally when an instrument is copied (Duplicate Instrument to New Track, Pakettify, and other copy actions). The Paketti Audio Import Hook for .wav/.aif/.aiff/.flac/.mp3 was catching those internal reloads and crashing Renoise. The hook is now never active, so these files load with Renoise's own loader again and the crashes stop. The checkbox `Main Menu:Options:Paketti Advanced WAV Loading` (and its Paketti Preferences toggle) does nothing for now.
+
 ### 2026-12-07 - Feature: Record to Current Track (No Sync) (No Note): record without touching the pattern
 Same instant hold-to-record as the No Sync mapping, but when you stop, nothing is written to the pattern: no C-4, no 0G01, and no new track. The recording just lands in the instrument, ready to use however you want.
 - MIDI Mapping: `Paketti:Record to Current Track (No Sync) (No Note) (Hold) x[Knob]`

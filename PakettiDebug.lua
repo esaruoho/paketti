@@ -436,7 +436,18 @@ function PakettiWavImportHookInvoke(file_name)
 end
 
 --- Register the hook if it isn't already. Returns ok, message.
+-- DISABLED 2026-12-07: Renoise reloads sample files internally (e.g. during
+-- sample:copy_from() in Duplicate Instrument / Pakettify) and routes that reload
+-- through any registered sample import hook. Running the hook inside that reload
+-- crashes Renoise (SIGSEGV in TFileHandler::LoadHookedFile, see Renoise.log).
+-- Until that is solved the hook is never registered; .wav etc load natively.
+PAKETTI_WAV_IMPORT_HOOK_DISABLED = true
+
 function PakettiWavImportHookRegister()
+  if PAKETTI_WAV_IMPORT_HOOK_DISABLED then
+    PakettiWavImportHookUnregister()
+    return false, "Paketti Audio Import Hook is disabled (it crashed Renoise on Duplicate Instrument / Pakettify)"
+  end
   if renoise.app().window.sample_record_dialog_is_visible then return true, "recorder visible" end
   if paketti_wav_hook_registered then return true, "already registered" end
   local ok, err = pcall(function()
