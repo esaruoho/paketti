@@ -1,0 +1,25 @@
+# Yamaha reface CS — MIDI Control CCs (from the reface Data List, CS section).
+# REQUIRES the CS's "MIDI Control" setting = ON (Paketti Sysexizer "MIDI Control On/Off",
+# or reface CS Studio's "MIDI Ctl ON" button). With it OFF the CS ignores these CCs —
+# use sysexizer/yamaha_reface_cs.txt instead, which always works.
+# Discrete CCs (17, 78, 80) use zones: 0-25 / 26-51 / 52-76 / 77-102 / 103-127.
+PB Pitchbend
+74 Filter Cutoff
+71 Filter Resonance
+83 EG FEG-AEG Balance
+73 EG Attack
+75 EG Decay
+79 EG Sustain
+72 EG Release
+80 OSC Type (MSaw/Pulse/Sync/Ring/FM)
+81 OSC Texture
+82 OSC Mod
+78 LFO Assign (Off/Amp/Filter/Pitch/Osc)
+77 LFO Depth
+76 LFO Speed
+20 Portamento (0=Poly)
+17 Effect Type (Dist/Cho/Pha/Dly/Off)
+18 Effect Depth
+19 Effect Rate
+11 Expression
+64 Sustain Pedal

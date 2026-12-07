@@ -1,0 +1,33 @@
+# Yamaha reface CS — SysEx Parameter Change (works with MIDI Control OFF, unlike CC).
+# Hardware-verified 2026-12-02 on a physical reface CS over USB (reface CS Studio handshake).
+# Format: F0 43 1n 7F 1C 03 30 00 <offset> <value> F7   (1n = device number, 10 = device 1)
+# Discrete values: LFO Assign 0 OFF 1 AMP 2 FILTER 3 PITCH 4 OSC · OSC Type 0 M.SAW 1 PULSE
+#   2 SYNC 3 RING 4 FM · FX Type 0 DIST 1 CHO/FLA 2 PHASER 3 DELAY 4 OFF · Portamento 0 = POLY
+# Spec: ~/work/reface-cs/reface-cs-studio/docs/REFACE-CS-MIDI-SPEC.md
+@device Yamaha reface CS
+@channel 1
+@delay 5
+
+Volume            : F0 43 10 7F 1C 03 30 00 00 VV F7 : 0 127 100
+LFO Assign        : F0 43 10 7F 1C 03 30 00 02 VV F7 : 0 4 0
+LFO Depth         : F0 43 10 7F 1C 03 30 00 03 VV F7 : 0 127 0
+LFO Speed         : F0 43 10 7F 1C 03 30 00 04 VV F7 : 0 127 64
+Portamento        : F0 43 10 7F 1C 03 30 00 05 VV F7 : 0 127 0
+OSC Type          : F0 43 10 7F 1C 03 30 00 06 VV F7 : 0 4 0
+OSC Texture       : F0 43 10 7F 1C 03 30 00 07 VV F7 : 0 127 0
+OSC Mod           : F0 43 10 7F 1C 03 30 00 08 VV F7 : 0 127 0
+Filter Cutoff     : F0 43 10 7F 1C 03 30 00 09 VV F7 : 0 127 100
+Filter Resonance  : F0 43 10 7F 1C 03 30 00 0A VV F7 : 0 127 20
+EG FEG-AEG Balance: F0 43 10 7F 1C 03 30 00 0B VV F7 : 0 127 64
+EG Attack         : F0 43 10 7F 1C 03 30 00 0C VV F7 : 0 127 0
+EG Decay          : F0 43 10 7F 1C 03 30 00 0D VV F7 : 0 127 64
+EG Sustain        : F0 43 10 7F 1C 03 30 00 0E VV F7 : 0 127 100
+EG Release        : F0 43 10 7F 1C 03 30 00 0F VV F7 : 0 127 30
+Effect Type       : F0 43 10 7F 1C 03 30 00 10 VV F7 : 0 4 4
+Effect Depth      : F0 43 10 7F 1C 03 30 00 11 VV F7 : 0 127 0
+Effect Rate       : F0 43 10 7F 1C 03 30 00 12 VV F7 : 0 127 64
+MIDI Control On/Off: F0 43 10 7F 1C 03 00 00 0E VV F7 : 0 1 1
+Local Control On/Off: F0 43 10 7F 1C 03 00 00 06 VV F7 : 0 1 1
+Speaker On/Off    : F0 43 10 7F 1C 03 00 00 0D VV F7 : 0 1 1
+Request Voice Dump: F0 43 20 7F 1C 03 0E 0F 00 F7
+Identity Request  : F0 7E 00 06 01 F7
