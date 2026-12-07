@@ -137,6 +137,8 @@ local PakettiMidiMappings = {
   "Paketti:Record to Current Track x[Toggle]",
   "Paketti:Record to Current Track (Pedal) x[Knob]",
   "Paketti:Record to Current Track (Pattern Sync) (Pedal) x[Knob]",
+  "Paketti:Record to Current Track (No Sync) (Hold) x[Knob]",
+  "Paketti:Record to Current Track (No Sync) (Hold) (2nd) x[Knob]",
   "Paketti:Record to Current Track and Row Pedal x[Knob]",
   "Paketti:Record to Current Track and Row New Track Pedal x[Knob]",
   "Paketti:Record to New Instrument x[Toggle]",

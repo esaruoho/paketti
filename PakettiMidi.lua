@@ -539,6 +539,32 @@ function PakettiPedalRecordNewTrackAndWriteRow(message)
   end
 end
 
+-- REPORT-CARD >> features/pedal-record.feature
+-- Momentary hold-to-record with the Sample Recorder's Pattern Sync forced OFF:
+-- CC 127 (button/pedal down, or knob turned fully up) starts recording at once,
+-- any lower value (release) stops it. Built for live use on a CC button.
+function PakettiPedalRecordNoSync(message)
+  local value = PakettiPedalRecordMidiValue(message)
+  if value == nil then
+    return
+  end
+
+  if value == 127 then
+    if PakettiRecordToCurrentTrackIsRecording() then return end
+    PakettiRecordToCurrentTrackPatternSyncMode(false)
+    if PakettiRecordToCurrentTrackStart() then
+      PakettiRecordToCurrentTrackTransportSetup()
+      renoise.app():show_status("Record to Current Track (No Sync): recording")
+    end
+  else
+    if PakettiRecordToCurrentTrackStop() then
+      renoise.app():show_status("Record to Current Track (No Sync): stopped")
+    end
+  end
+end
+
+renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (No Sync) (Hold) x[Knob]",invoke=function(message) PakettiPedalRecordNoSync(message) end}
+renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (No Sync) (Hold) (2nd) x[Knob]",invoke=function(message) PakettiPedalRecordNoSync(message) end}
 renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (Pedal) x[Knob]",invoke=function(message) PakettiPedalRecord(message) end}
 renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track (Pattern Sync) (Pedal) x[Knob]",invoke=function(message) PakettiPedalRecordPatternSync(message) end}
 renoise.tool():add_midi_mapping{name="Paketti:Record to Current Track and Row Pedal x[Knob]",invoke=function(message) PakettiPedalRecordAndWriteRow(message) end}

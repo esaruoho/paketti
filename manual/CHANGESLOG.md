@@ -1,3 +1,8 @@
+### 2026-12-07 - Feature: Record to Current Track (No Sync) hold-to-record MIDI mapping
+Hold a MIDI button (or turn a knob all the way up) to record, let go to stop. Pattern Sync in the Sample Recorder is switched off for the take, so recording starts the instant you press instead of waiting for the pattern. The older "Record to Current Track x[Toggle]" flips on every MIDI message (both press and release) and records with Pattern Sync on, which is why it does not behave like a hold button. Map your CC in Renoise's MIDI Mapping dialog (Cmd/Ctrl+M) to one of:
+- MIDI Mapping: `Paketti:Record to Current Track (No Sync) (Hold) x[Knob]`
+- MIDI Mapping: `Paketti:Record to Current Track (No Sync) (Hold) (2nd) x[Knob]`
+
 ### 2026-12-07 - Improvement: Auto-Samplify now only handles Sample Recorder takes
 Auto-Samplify used to scan the whole song every 100 ms and guess which samples were new, which overlapped with the WAV/file import hooks and could catch samples made by other features. It now only runs while the Sample Recorder dialog is open. Each new recorded take gets the Paketti loader settings (and goes into a new Pakettified instrument if Pakettify is on). Files loaded from disk are handled by the import hooks alone. Nothing changed in the menu entries: `Main Menu:Options:Auto-Samplify Enable Monitoring Toggle` and `Main Menu:Options:Auto-Samplify Pakettify Toggle`.
 
