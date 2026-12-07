@@ -292,6 +292,7 @@ Normally the "Sononym Auto-Transfer Toggle" (live transfer) is armed by hand and
 
 
 #### Auto-samplify Enable Monitoring
+When on, every take you record with the Sample Recorder automatically gets your Paketti loader settings (interpolation, oversampling, autoseek, loop mode and so on). It only works while the Sample Recorder is open. Files you load from disk get these settings through the import hooks instead. Toggle: `Main Menu:Options:Auto-Samplify Enable Monitoring Toggle`, or in Paketti Preferences under AutoSamplify Settings.
 
 
 #### Auto-samplify Pakettify

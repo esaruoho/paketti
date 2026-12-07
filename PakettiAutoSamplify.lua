@@ -43,6 +43,21 @@ local MAX_TRACKER_SIZE = 200
 
 -- Helper: record a file as processed using its name|framecount dedup key.
 -- Maintains loaded_files_tracker_order for ordered eviction.
+-- Auto-Samplify is scoped to the Sample Recorder only (2026-12-07).
+-- File imports are owned by the WAV/file import hooks; the recorder never goes
+-- through those, so this watcher only runs while the recorder dialog is open.
+local function PakettiAutoSamplifyRecorderOpen()
+  local ok, visible = pcall(function() return renoise.app().window.sample_record_dialog_is_visible end)
+  return ok and visible == true
+end
+
+-- While the recorder is closed, drop the baseline so that whatever changed in
+-- the meantime (imports, renders, edits) is never mistaken for a recorder take.
+local function PakettiAutoSamplifyResetBaseline()
+  previous_instrument_states = {}
+  previous_selected_sample_state = nil
+end
+
 local function track_file(key)
   if not loaded_files_tracker[key] then
     loaded_files_tracker[key] = true
@@ -1319,6 +1334,12 @@ function PakettiCheckForNewSamplesComprehensive()
   
   local song = renoise.song()
   if not song then return end
+
+  -- Recorder-only scope: a closed recorder means no take can be arriving.
+  if not PakettiAutoSamplifyRecorderOpen() then
+    PakettiAutoSamplifyResetBaseline()
+    return
+  end
   
   -- Update instrument count for reference (heuristic "song cleared" detection
   -- removed: app_new_document_observable handles clearing tracking state reliably
@@ -1438,6 +1459,11 @@ function PakettiCheckForNewSamples()
   local song = renoise.song()
   if not song then return end
   
+  if not PakettiAutoSamplifyRecorderOpen() then
+    PakettiAutoSamplifyResetBaseline()
+    return
+  end
+
   local current_state = PakettiGetSelectedSampleState()
   
   -- Only log when there are actual changes

@@ -2169,10 +2169,10 @@ vb:row{
             
             vb:text{style="strong",font="bold",text="AutoSamplify Settings"},
             vb:row{
-              vb:text{text="Enable Monitoring",width=150,tooltip="Master switch: When Off, AutoSamplify is completely disabled. When On, AutoSamplify monitors for new samples."},
+              vb:text{text="Enable Monitoring",width=150,tooltip="Master switch: When On, every new take recorded with the Sample Recorder gets the Paketti loader settings. Only runs while the Sample Recorder is open; loaded files are handled by the import hooks."},
               vb:checkbox{
                 value=preferences.pakettiAutoSamplifyMonitoring.value,
-                tooltip="Master switch: When Off, AutoSamplify is completely disabled. When On, AutoSamplify monitors for new samples.",
+                tooltip="Master switch: When On, every new take recorded with the Sample Recorder gets the Paketti loader settings. Only runs while the Sample Recorder is open; loaded files are handled by the import hooks.",
                 notifier=function(value) 
                   preferences.pakettiAutoSamplifyMonitoring.value=value
                   preferences:save_as("preferences.xml")

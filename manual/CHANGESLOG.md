@@ -1,3 +1,6 @@
+### 2026-12-07 - Improvement: Auto-Samplify now only handles Sample Recorder takes
+Auto-Samplify used to scan the whole song every 100 ms and guess which samples were new, which overlapped with the WAV/file import hooks and could catch samples made by other features. It now only runs while the Sample Recorder dialog is open. Each new recorded take gets the Paketti loader settings (and goes into a new Pakettified instrument if Pakettify is on). Files loaded from disk are handled by the import hooks alone. Nothing changed in the menu entries: `Main Menu:Options:Auto-Samplify Enable Monitoring Toggle` and `Main Menu:Options:Auto-Samplify Pakettify Toggle`.
+
 ### 2026-11-30 - Feature: Paketti Page Up / Paketti Page Down (LPB-locked or custom line count)
 New Page Up / Page Down commands whose jump size you choose in Paketti Preferences → "Paketti Page Up/Down": LPB x2 (Impulse Tracker style), LPB, LPB x4, or Custom Lines (any number 1–512). Bind them to PgUp/PgDn to replace Renoise's default. Keybindings: `Global:Paketti:Paketti Page Up`, `Global:Paketti:Paketti Page Down`. MIDI Mappings: `Paketti:Paketti Page Up`, `Paketti:Paketti Page Down`. Setting: `Main Menu:Options:Paketti Preferences...` → Paketti Page Up/Down. Idea by Daed (added to the Ideas thanks list).
 
