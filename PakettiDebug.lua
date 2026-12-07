@@ -443,8 +443,35 @@ end
 -- Until that is solved the hook is never registered; .wav etc load natively.
 PAKETTI_WAV_IMPORT_HOOK_DISABLED = true
 
+-- Copy guard (2026-12-07, UNTESTED live): wrap Sample:copy_from and
+-- Instrument:copy_from once, centrally, so the import hook is removed for the
+-- whole duration of every copy (212 call sites in 39 files go through these).
+-- The idle sync puts the hook back afterwards. If the wrap cannot be installed,
+-- PAKETTI_WAV_COPY_GUARD_OK stays false and the hook must stay off.
+PAKETTI_WAV_COPY_GUARD_OK = false
+do
+  local function paketti_wav_guard_class(cls)
+    local orig = cls and cls.copy_from
+    if type(orig) ~= "function" then return false end
+    local wrapped = function(self, other)
+      if paketti_wav_hook_registered then PakettiWavImportHookUnregister() end
+      local ok, err = pcall(orig, self, other)
+      if not ok then error(err, 2) end
+    end
+    cls.copy_from = wrapped
+    return rawequal(cls.copy_from, wrapped)
+  end
+  -- While the hook is switched off, leave Renoise's copy_from completely untouched.
+  local ok, result = pcall(function()
+    if PAKETTI_WAV_IMPORT_HOOK_DISABLED then return false end
+    return paketti_wav_guard_class(renoise.Sample) and paketti_wav_guard_class(renoise.Instrument)
+  end)
+  PAKETTI_WAV_COPY_GUARD_OK = (ok and result == true)
+  print("-- Paketti WAV copy guard installed: " .. tostring(PAKETTI_WAV_COPY_GUARD_OK))
+end
+
 function PakettiWavImportHookRegister()
-  if PAKETTI_WAV_IMPORT_HOOK_DISABLED then
+  if PAKETTI_WAV_IMPORT_HOOK_DISABLED or not PAKETTI_WAV_COPY_GUARD_OK then
     PakettiWavImportHookUnregister()
     return false, "Paketti Audio Import Hook is disabled (it crashed Renoise on Duplicate Instrument / Pakettify)"
   end

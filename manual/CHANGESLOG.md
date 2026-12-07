@@ -1,3 +1,6 @@
+### 2026-12-07 - Improvement: groundwork for bringing the Paketti Audio Import Hook back safely
+Paketti now has a single central guard that removes the audio import hook for the duration of every sample and instrument copy (Duplicate Instrument, Pakettify and about 200 other actions), so Renoise's internal sample reloads never go through it. The hook stays switched off until this guard has been tested in Renoise; while it is off, nothing about copying changes.
+
 ### 2026-12-07 - Fix: Paketti Audio Import Hook switched off (it crashed Renoise on Duplicate Instrument / Pakettify)
 Renoise reloads sample files internally when an instrument is copied (Duplicate Instrument to New Track, Pakettify, and other copy actions). The Paketti Audio Import Hook for .wav/.aif/.aiff/.flac/.mp3 was catching those internal reloads and crashing Renoise. The hook is now never active, so these files load with Renoise's own loader again and the crashes stop. The checkbox `Main Menu:Options:Paketti Advanced WAV Loading` (and its Paketti Preferences toggle) does nothing for now.
 
