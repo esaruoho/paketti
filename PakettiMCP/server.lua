@@ -423,7 +423,9 @@ function M.start(port, log_fn)
   end
 
   if M.socket_srv then
-    M.socket_srv:stop()
+    local old = M.socket_srv
+    pcall(function() old:stop()  end)
+    pcall(function() old:close() end)
     M.socket_srv    = nil
     M.clients       = {}
     M.client_order  = {}
@@ -461,6 +463,31 @@ function M.stop()
   M.running = false
   log("MCP server paused (port " .. M.port .. " still reserved)")
 end
+
+-- Release the port when the tool unloads (tool reload, Renoise auto-reload on
+-- file change, disable/uninstall). Without this the old Lua instance keeps
+-- 19714 bound inside the Renoise process and the reloaded tool gets
+-- "address already in use" until Renoise is restarted.
+function M.release()
+  for _, info in pairs(M.clients) do close_sock(info.sock) end
+  M.clients = {}
+  M.client_order = {}
+  M.running = false
+  if M.socket_srv then
+    local old = M.socket_srv
+    M.socket_srv = nil
+    pcall(function() old:stop()  end)
+    pcall(function() old:close() end)
+  end
+  if renoise.tool():has_timer(safe_poll_clients) then
+    pcall(function() renoise.tool():remove_timer(safe_poll_clients) end)
+  end
+end
+
+pcall(function()
+  local obs = renoise.tool().tool_will_unload_observable
+  if obs and not obs:has_notifier(M.release) then obs:add_notifier(M.release) end
+end)
 
 function M.client_count()
   local n = 0

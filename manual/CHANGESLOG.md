@@ -1,3 +1,6 @@
+### 2026-12-07 - Fix: PakettiMCP no longer says its port is already in use after Paketti reloads
+When Paketti was reloaded (Renoise reloads the tool automatically whenever its files are updated), the old PakettiMCP server kept port 19714 open, so the reloaded server could not start and reported the port as already in use until Renoise was restarted. The server now releases the port when the tool unloads.
+
 ### 2026-12-07 - Improvement: groundwork for bringing the Paketti Audio Import Hook back safely
 Paketti now has a single central guard that removes the audio import hook for the duration of every sample and instrument copy (Duplicate Instrument, Pakettify and about 200 other actions), so Renoise's internal sample reloads never go through it. The hook stays switched off until this guard has been tested in Renoise; while it is off, nothing about copying changes.
 
