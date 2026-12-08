@@ -335,7 +335,42 @@ local function paketti_wav_file_exists(path)
 end
 
 --- The actual import. Returns true if Renoise should consider the file handled.
+-- Crash-evidence log (2026-12-08): every hook call is appended to a log file
+-- and flushed BEFORE the hook does anything, so if Renoise crashes inside the
+-- call, the path Renoise passed is already on disk.
+-- macOS/Linux: ~/Library/Logs/Paketti-WavImportHook.log (or ~/Paketti-WavImportHook.log)
+-- Windows: %TEMP%\Paketti-WavImportHook.log
+local function paketti_wav_hook_log_path()
+  local home = os.getenv("HOME")
+  if home and home ~= "" then
+    if io.exists(home .. "/Library/Logs") then
+      return home .. "/Library/Logs/Paketti-WavImportHook.log"
+    end
+    return home .. "/Paketti-WavImportHook.log"
+  end
+  local tmp = os.getenv("TEMP") or os.getenv("TMP") or "."
+  return tmp .. "\\Paketti-WavImportHook.log"
+end
+
+local function paketti_wav_hook_log_call(file_name)
+  pcall(function()
+    local depth = 0
+    while debug.getinfo(depth + 1) do depth = depth + 1 end
+    local rec = false
+    pcall(function() rec = renoise.app().window.sample_record_dialog_is_visible end)
+    local f = io.open(paketti_wav_hook_log_path(), "a")
+    if not f then return end
+    f:write(os.date("%Y-%m-%d %H:%M:%S"), "  file=", tostring(file_name),
+      "  luadepth=", tostring(depth), "  recorder_open=", tostring(rec),
+      "  internal=", tostring(paketti_wav_is_internal_file(file_name)), "\n")
+    f:write(debug.traceback("  stack:", 3), "\n")
+    f:flush()
+    f:close()
+  end)
+end
+
 function PakettiWavImportHookInvoke(file_name)
+  paketti_wav_hook_log_call(file_name)
   -- Recorder visibility disables hook registration; guard any in-flight call too.
   if renoise.app().window.sample_record_dialog_is_visible then return false end
 
@@ -441,7 +476,7 @@ end
 -- through any registered sample import hook. Running the hook inside that reload
 -- crashes Renoise (SIGSEGV in TFileHandler::LoadHookedFile, see Renoise.log).
 -- Until that is solved the hook is never registered; .wav etc load natively.
-PAKETTI_WAV_IMPORT_HOOK_DISABLED = true
+PAKETTI_WAV_IMPORT_HOOK_DISABLED = false
 
 -- Copy guard (2026-12-07, UNTESTED live): wrap Sample:copy_from and
 -- Instrument:copy_from once, centrally, so the import hook is removed for the
@@ -449,6 +484,7 @@ PAKETTI_WAV_IMPORT_HOOK_DISABLED = true
 -- The idle sync puts the hook back afterwards. If the wrap cannot be installed,
 -- PAKETTI_WAV_COPY_GUARD_OK stays false and the hook must stay off.
 PAKETTI_WAV_COPY_GUARD_OK = false
+PAKETTI_WAV_COPY_GUARD_ENABLED = false
 do
   local function paketti_wav_guard_class(cls)
     local orig = cls and cls.copy_from
@@ -463,7 +499,9 @@ do
   end
   -- While the hook is switched off, leave Renoise's copy_from completely untouched.
   local ok, result = pcall(function()
-    if PAKETTI_WAV_IMPORT_HOOK_DISABLED then return false end
+    -- Copy guard stays OFF while we collect crash evidence: it would hide the
+    -- very hook call we need to see logged.
+    if PAKETTI_WAV_IMPORT_HOOK_DISABLED or not PAKETTI_WAV_COPY_GUARD_ENABLED then return false end
     return paketti_wav_guard_class(renoise.Sample) and paketti_wav_guard_class(renoise.Instrument)
   end)
   PAKETTI_WAV_COPY_GUARD_OK = (ok and result == true)
@@ -471,7 +509,7 @@ do
 end
 
 function PakettiWavImportHookRegister()
-  if PAKETTI_WAV_IMPORT_HOOK_DISABLED or not PAKETTI_WAV_COPY_GUARD_OK then
+  if PAKETTI_WAV_IMPORT_HOOK_DISABLED then
     PakettiWavImportHookUnregister()
     return false, "Paketti Audio Import Hook is disabled (it crashed Renoise on Duplicate Instrument / Pakettify)"
   end

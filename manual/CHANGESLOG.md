@@ -1,3 +1,6 @@
+### 2026-12-08 - Change: Paketti Audio Import Hook back on, with a crash-evidence log
+The Paketti Audio Import Hook (.wav/.aif/.aiff/.flac/.mp3) works again when `Main Menu:Options:Paketti Advanced WAV Loading` is on. Every time Renoise hands a file to it, Paketti first writes the file path, the time, and whether the Sample Recorder was open to `~/Library/Logs/Paketti-WavImportHook.log` (Windows: `%TEMP%\Paketti-WavImportHook.log`), and saves it to disk before doing anything else. If Renoise crashes during Duplicate Instrument / Pakettify again, that log shows the exact file Renoise was loading, so the hook can be taught to ignore Renoise's own internal reloads.
+
 ### 2026-12-07 - Fix: PakettiMCP no longer says its port is already in use after Paketti reloads
 When Paketti was reloaded (Renoise reloads the tool automatically whenever its files are updated), the old PakettiMCP server kept port 19714 open, so the reloaded server could not start and reported the port as already in use until Renoise was restarted. The server now releases the port when the tool unloads.
 
